@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+      # Release builds resolve `python-modernize` from PyPI (the path source is dev-only).
+      - run: uv build
+      - run: uv publish
+      - name: Smoke-test the built wheel in an isolated environment
+        run: |
+          uvx --from "$(ls dist/*.whl | head -n 1)" fastapi-modernize --version
+          uvx --from "$(ls dist/*.whl | head -n 1)" fastapi-modernize guidelines list --fastapi 0.115 --format compact

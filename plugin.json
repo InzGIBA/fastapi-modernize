@@ -1,0 +1,48 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fastapi-modernize",
+  "version": "0.1.0",
+  "description": "Consult the version-accurate FastAPI 0.95–0.165 modernization catalog (43 curated entries: Annotated params, Pydantic v1 -> v2 migration, lifespan, OpenAPI 3.1, plus pyproject.toml and text rules) via progressive disclosure and verify changed lines in milliseconds with fastapi-modernize --diff.",
+  "author": {
+    "name": "inzgiba",
+    "url": "https://github.com/inzgiba"
+  },
+  "homepage": "https://github.com/inzgiba/fastapi-modernize",
+  "repository": "https://github.com/inzgiba/fastapi-modernize",
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "fastapi",
+    "pydantic",
+    "starlette",
+    "modernize",
+    "linter",
+    "static-analysis",
+    "codemod",
+    "skill"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "fastapi-modernize",
+        "shortDescription": "Modernize FastAPI 0.95–0.165 projects",
+        "longDescription": "Progressive-disclosure FastAPI modernization skill backed by the fastapi-modernize CLI and embedded catalog (43 curated entries derived from 70 upstream FastAPI 0.95–0.165 release-inventory records, the FastAPI docs, and the Pydantic v2 migration guide).\n\nStep 1 loads the compact project-scoped index (`fastapi-modernize guidelines list --impact high --format compact`) respecting the project's declared FastAPI range, Python floor, and dependency declarations.\n\nStep 2 pulls full before/after examples, behavioral edge cases, and docs links only for relevant rule IDs in one batched call (`fastapi-modernize explain <id>...`), covering both AST-detectable rules (`C1`/`C3`: Annotated params, Pydantic v1 -> v2, deprecated keywords, lifespan) and 29 guideline-only idioms (`C4`: OpenAPI 3.1, dependency scopes, SSE, request limits).\n\nStep 3 verifies changed lines after editing with the fast read-only AST scanner (`fastapi-modernize --diff --format compact`, opt-in transactional `--fix --verify`).",
+        "developerName": "inzgiba",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Load version-accurate FastAPI 0.95–0.165 modernization guidelines",
+          "Explain FastAPI and Pydantic v2 idioms with edge cases",
+          "Verify FastAPI diffs in milliseconds without installing the project",
+          "Migrate Pydantic v1 models and FastAPI parameter defaults with transactional fixes"
+        ],
+        "websiteURL": "https://github.com/inzgiba/fastapi-modernize",
+        "supportURL": "https://github.com/inzgiba/fastapi-modernize/issues",
+        "termsOfServiceURL": "https://github.com/inzgiba/fastapi-modernize/blob/main/LICENSE-MIT",
+        "defaultPrompt": [
+          "Load FastAPI modernization guidelines for this project's declared FastAPI range",
+          "Migrate this Pydantic v1 model and the FastAPI parameter defaults to the Annotated style",
+          "Modernize changed FastAPI files in this branch and verify with fastapi-modernize --diff"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,535 @@
+# Family- and section-classified triage ledger covering FastAPI 0.95..=0.165.
+# Generated deterministically by `python -m xtask inventory` from `catalog/inventory/*.toml` and cross-linked
+# to `catalog/entries/*.toml`, `catalog/pyproject-rules.toml`, and `catalog/text-rules.toml`.
+covers = ["0.95", "0.165"]
+
+[[entry]]
+key = "0.95::feature::annotated_dependencies"
+since = "0.95"
+outcome = "rule"
+rules = ["annotated-dependencies"]
+reason = "covered by rule(s) annotated-dependencies"
+checked-sources = ["catalog/inventory/0.95.toml"]
+
+[[entry]]
+key = "0.95::feature::annotated_params"
+since = "0.95"
+outcome = "rule"
+rules = ["annotated-params", "pyproject-fastapi-lower-bound"]
+reason = "covered by rule(s) annotated-params, pyproject-fastapi-lower-bound"
+checked-sources = ["catalog/inventory/0.95.toml"]
+
+[[entry]]
+key = "0.97::feature::websocket_dependencies"
+since = "0.97"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.97.toml"]
+
+[[entry]]
+key = "0.98::feature::app_redirect_slashes"
+since = "0.98"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.98.toml"]
+
+[[entry]]
+key = "0.99::breaking::openapi_31"
+since = "0.99"
+outcome = "rule"
+rules = ["openapi-31"]
+reason = "covered by rule(s) openapi-31"
+checked-sources = ["catalog/inventory/0.99.toml"]
+
+[[entry]]
+key = "0.99::deprecated::example_deprecated"
+since = "0.99"
+outcome = "rule"
+rules = ["example-to-examples"]
+reason = "covered by rule(s) example-to-examples"
+checked-sources = ["catalog/inventory/0.99.toml"]
+
+[[entry]]
+key = "0.99::feature::webhooks"
+since = "0.99"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.99.toml"]
+
+[[entry]]
+key = "0.100::breaking::pydantic_v2"
+since = "0.100"
+outcome = "rule"
+rules = ["pydantic-v1-config", "pydantic-v1-field-args", "pydantic-v1-imports", "pydantic-v1-methods", "pydantic-v1-validators", "pydantic-v2-optional"]
+reason = "covered by rule(s) pydantic-v1-config, pydantic-v1-field-args, pydantic-v1-imports, pydantic-v1-methods, pydantic-v1-validators, pydantic-v2-optional"
+checked-sources = ["catalog/inventory/0.100.toml"]
+
+[[entry]]
+key = "0.100::deprecated::regex_deprecated"
+since = "0.100"
+outcome = "rule"
+rules = ["regex-to-pattern"]
+reason = "covered by rule(s) regex-to-pattern"
+checked-sources = ["catalog/inventory/0.100.toml"]
+
+[[entry]]
+key = "0.101::feature::pydantic_serialisation"
+since = "0.101"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.101.toml"]
+
+[[entry]]
+key = "0.102::feature::separate_input_output_schemas"
+since = "0.102"
+outcome = "rule"
+rules = ["separate-input-output-schemas"]
+reason = "covered by rule(s) separate-input-output-schemas"
+checked-sources = ["catalog/inventory/0.102.toml"]
+
+[[entry]]
+key = "0.103::feature::openapi_examples"
+since = "0.103"
+outcome = "rule"
+rules = ["openapi-examples"]
+reason = "covered by rule(s) openapi-examples"
+checked-sources = ["catalog/inventory/0.103.toml"]
+
+[[entry]]
+key = "0.104::breaking::python_38"
+since = "0.104"
+outcome = "rule"
+rules = ["pyproject-fastapi-python-floor"]
+reason = "covered by rule(s) pyproject-fastapi-python-floor"
+checked-sources = ["catalog/inventory/0.104.toml"]
+
+[[entry]]
+key = "0.104::deprecated::on_event_deprecated"
+since = "0.104"
+outcome = "rule"
+rules = ["on-event-lifespan"]
+reason = "covered by rule(s) on-event-lifespan"
+checked-sources = ["catalog/inventory/0.104.toml"]
+
+[[entry]]
+key = "0.105::feature::annotated_multiple"
+since = "0.105"
+outcome = "rule"
+rules = ["annotated-multiple"]
+reason = "covered by rule(s) annotated-multiple"
+checked-sources = ["catalog/inventory/0.105.toml"]
+
+[[entry]]
+key = "0.106::breaking::yield_dependencies"
+since = "0.106"
+outcome = "rule"
+rules = ["yield-dependencies"]
+reason = "covered by rule(s) yield-dependencies"
+checked-sources = ["catalog/inventory/0.106.toml"]
+
+[[entry]]
+key = "0.110::breaking::yield_rethrow"
+since = "0.110"
+outcome = "rule"
+rules = ["yield-dep-rethrow"]
+reason = "covered by rule(s) yield-dep-rethrow"
+checked-sources = ["catalog/inventory/0.110.toml"]
+
+[[entry]]
+key = "0.110::note::pydantic_110"
+since = "0.110"
+outcome = "out-of-scope"
+reason = "dependency, platform, or packaging change with no source-level idiom"
+checked-sources = ["catalog/inventory/0.110.toml"]
+
+[[entry]]
+key = "0.111::feature::fastapi_cli"
+since = "0.111"
+outcome = "rule"
+rules = ["fastapi-cli", "fastapi-dev-cli"]
+reason = "covered by rule(s) fastapi-cli, fastapi-dev-cli"
+checked-sources = ["catalog/inventory/0.111.toml"]
+
+[[entry]]
+key = "0.111::note::orjson_ujson_optional"
+since = "0.111"
+outcome = "out-of-scope"
+reason = "dependency, platform, or packaging change with no source-level idiom"
+checked-sources = ["catalog/inventory/0.111.toml"]
+
+[[entry]]
+key = "0.112::feature::nested_lifespan"
+since = "0.112"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.112.toml"]
+
+[[entry]]
+key = "0.112::feature::standard_extra"
+since = "0.112"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.112.toml"]
+
+[[entry]]
+key = "0.113::breaking::form_models"
+since = "0.113"
+outcome = "rule"
+rules = ["form-models"]
+reason = "covered by rule(s) form-models"
+checked-sources = ["catalog/inventory/0.113.toml"]
+
+[[entry]]
+key = "0.114::feature::form_models_forbid"
+since = "0.114"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.114.toml"]
+
+[[entry]]
+key = "0.115::breaking::param_models"
+since = "0.115"
+outcome = "rule"
+rules = ["query-param-models"]
+reason = "covered by rule(s) query-param-models"
+checked-sources = ["catalog/inventory/0.115.toml"]
+
+[[entry]]
+key = "0.115::feature::form_unions"
+since = "0.115"
+outcome = "out-of-scope"
+reason = "dependency, platform, or packaging change with no source-level idiom"
+checked-sources = ["catalog/inventory/0.115.toml"]
+
+[[entry]]
+key = "0.115::feature::oauth2_refresh_url"
+since = "0.115"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.115.toml"]
+
+[[entry]]
+key = "0.116::feature::fastapi_deploy"
+since = "0.116"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.116.toml"]
+
+[[entry]]
+key = "0.117::feature::return_none"
+since = "0.117"
+outcome = "rule"
+rules = ["return-none"]
+reason = "covered by rule(s) return-none"
+checked-sources = ["catalog/inventory/0.117.toml"]
+
+[[entry]]
+key = "0.118::breaking::streaming_closes_deps"
+since = "0.118"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.118.toml"]
+
+[[entry]]
+key = "0.118::note::python_314"
+since = "0.118"
+outcome = "out-of-scope"
+reason = "dependency, platform, or packaging change with no source-level idiom"
+checked-sources = ["catalog/inventory/0.118.toml"]
+
+[[entry]]
+key = "0.120::breaking::annotated_doc"
+since = "0.120"
+outcome = "rule"
+rules = ["annotated-doc"]
+reason = "covered by rule(s) annotated-doc"
+checked-sources = ["catalog/inventory/0.120.toml"]
+
+[[entry]]
+key = "0.121::breaking::dependency_scope"
+since = "0.121"
+outcome = "rule"
+rules = ["dependency-scope"]
+reason = "covered by rule(s) dependency-scope"
+checked-sources = ["catalog/inventory/0.121.toml"]
+
+[[entry]]
+key = "0.122::breaking::security_401"
+since = "0.122"
+outcome = "rule"
+rules = ["security-401"]
+reason = "covered by rule(s) security-401"
+checked-sources = ["catalog/inventory/0.122.toml"]
+
+[[entry]]
+key = "0.122::feature::scope_propagation"
+since = "0.122"
+outcome = "out-of-scope"
+reason = "dependency, platform, or packaging change with no source-level idiom"
+checked-sources = ["catalog/inventory/0.122.toml"]
+
+[[entry]]
+key = "0.125::breaking::python_39"
+since = "0.125"
+outcome = "rule"
+rules = ["pyproject-fastapi-python-floor", "python-floor"]
+reason = "covered by rule(s) pyproject-fastapi-python-floor, python-floor"
+checked-sources = ["catalog/inventory/0.125.toml"]
+
+[[entry]]
+key = "0.126::breaking::pydantic_v2_only"
+since = "0.126"
+outcome = "rule"
+rules = ["fastapi-pydantic-v1-pin"]
+reason = "covered by rule(s) fastapi-pydantic-v1-pin"
+checked-sources = ["catalog/inventory/0.126.toml"]
+
+[[entry]]
+key = "0.127::deprecated::pydantic_v1_deprecated"
+since = "0.127"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.127.toml"]
+
+[[entry]]
+key = "0.128::feature::type_alias_type"
+since = "0.128"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.128.toml"]
+
+[[entry]]
+key = "0.128::removed::pydantic_v1_removed"
+since = "0.128"
+outcome = "rule"
+rules = ["pydantic-v1-namespace"]
+reason = "covered by rule(s) pydantic-v1-namespace"
+checked-sources = ["catalog/inventory/0.128.toml"]
+
+[[entry]]
+key = "0.129::breaking::python_310"
+since = "0.129"
+outcome = "rule"
+rules = ["pyproject-fastapi-python-floor"]
+reason = "covered by rule(s) pyproject-fastapi-python-floor"
+checked-sources = ["catalog/inventory/0.129.toml"]
+
+[[entry]]
+key = "0.130::breaking::pydantic_json_serialisation"
+since = "0.130"
+outcome = "rule"
+rules = ["pydantic-json-serialisation"]
+reason = "covered by rule(s) pydantic-json-serialisation"
+checked-sources = ["catalog/inventory/0.130.toml"]
+
+[[entry]]
+key = "0.131::deprecated::orjson_ujson_deprecated"
+since = "0.131"
+outcome = "rule"
+rules = ["orjson-response-deprecated"]
+reason = "covered by rule(s) orjson-response-deprecated"
+checked-sources = ["catalog/inventory/0.131.toml"]
+
+[[entry]]
+key = "0.132::breaking::strict_content_type"
+since = "0.132"
+outcome = "rule"
+rules = ["strict-content-type"]
+reason = "covered by rule(s) strict-content-type"
+checked-sources = ["catalog/inventory/0.132.toml"]
+
+[[entry]]
+key = "0.133::note::starlette_1"
+since = "0.133"
+outcome = "rule"
+rules = ["testclient-httpx2"]
+reason = "covered by rule(s) testclient-httpx2"
+checked-sources = ["catalog/inventory/0.133.toml"]
+
+[[entry]]
+key = "0.134::breaking::json_lines_streaming"
+since = "0.134"
+outcome = "rule"
+rules = ["json-lines-streaming"]
+reason = "covered by rule(s) json-lines-streaming"
+checked-sources = ["catalog/inventory/0.134.toml"]
+
+[[entry]]
+key = "0.134::note::python_310_confirmed"
+since = "0.134"
+outcome = "out-of-scope"
+reason = "dependency, platform, or packaging change with no source-level idiom"
+checked-sources = ["catalog/inventory/0.134.toml"]
+
+[[entry]]
+key = "0.135::breaking::sse"
+since = "0.135"
+outcome = "rule"
+rules = ["sse"]
+reason = "covered by rule(s) sse"
+checked-sources = ["catalog/inventory/0.135.toml"]
+
+[[entry]]
+key = "0.136::note::free_threaded"
+since = "0.136"
+outcome = "out-of-scope"
+reason = "dependency, platform, or packaging change with no source-level idiom"
+checked-sources = ["catalog/inventory/0.136.toml"]
+
+[[entry]]
+key = "0.137::breaking::routers_live"
+since = "0.137"
+outcome = "rule"
+rules = ["routers-included-live"]
+reason = "covered by rule(s) routers-included-live"
+checked-sources = ["catalog/inventory/0.137.toml"]
+
+[[entry]]
+key = "0.138::breaking::frontend"
+since = "0.138"
+outcome = "rule"
+rules = ["frontend"]
+reason = "covered by rule(s) frontend"
+checked-sources = ["catalog/inventory/0.138.toml"]
+
+[[entry]]
+key = "0.139::feature::frontend_dependencies"
+since = "0.139"
+outcome = "out-of-scope"
+reason = "dependency, platform, or packaging change with no source-level idiom"
+checked-sources = ["catalog/inventory/0.139.toml"]
+
+[[entry]]
+key = "0.140::feature::streaming_fixes"
+since = "0.140"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.140.toml"]
+
+[[entry]]
+key = "0.141::feature::frontend_check_dir"
+since = "0.141"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/0.141.toml"]
+
+[[entry]]
+key = "0.142::breaking::opentelemetry"
+since = "0.142"
+outcome = "rule"
+rules = ["opentelemetry"]
+reason = "covered by rule(s) opentelemetry"
+checked-sources = ["catalog/inventory/0.142.toml"]
+
+[[entry]]
+key = "0.143::breaking::otel_opt_in"
+since = "0.143"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.143.toml"]
+
+[[entry]]
+key = "0.144::feature::websocket_security"
+since = "0.144"
+outcome = "rule"
+rules = ["websocket-security"]
+reason = "covered by rule(s) websocket-security"
+checked-sources = ["catalog/inventory/0.144.toml"]
+
+[[entry]]
+key = "0.145::removed::openapi_prefix_removed"
+since = "0.145"
+outcome = "rule"
+rules = ["fastapi-constructor-kwargs"]
+reason = "covered by rule(s) fastapi-constructor-kwargs"
+checked-sources = ["catalog/inventory/0.145.toml"]
+
+[[entry]]
+key = "0.146::deprecated::root_path_deprecated"
+since = "0.146"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.146.toml"]
+
+[[entry]]
+key = "0.147::breaking::form_defaults_147"
+since = "0.147"
+outcome = "rule"
+rules = ["form-default-handling"]
+reason = "covered by rule(s) form-default-handling"
+checked-sources = ["catalog/inventory/0.147.toml"]
+
+[[entry]]
+key = "0.149::breaking::form_empty_values"
+since = "0.149"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.149.toml"]
+
+[[entry]]
+key = "0.150::breaking::form_file_inputs"
+since = "0.150"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.150.toml"]
+
+[[entry]]
+key = "0.151::breaking::json_null_vs_omitted"
+since = "0.151"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.151.toml"]
+
+[[entry]]
+key = "0.155::removed::param_extra_removed"
+since = "0.155"
+outcome = "rule"
+rules = ["param-extra-kwargs"]
+reason = "covered by rule(s) param-extra-kwargs"
+checked-sources = ["catalog/inventory/0.155.toml"]
+
+[[entry]]
+key = "0.157::feature::combine_param_models"
+since = "0.157"
+outcome = "rule"
+rules = ["combine-param-models"]
+reason = "covered by rule(s) combine-param-models"
+checked-sources = ["catalog/inventory/0.157.toml"]
+
+[[entry]]
+key = "0.162::breaking::form_defaults_restored"
+since = "0.162"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.162.toml"]
+
+[[entry]]
+key = "0.162::breaking::python_311"
+since = "0.162"
+outcome = "rule"
+rules = ["pyproject-fastapi-python-floor"]
+reason = "covered by rule(s) pyproject-fastapi-python-floor"
+checked-sources = ["catalog/inventory/0.162.toml"]
+
+[[entry]]
+key = "0.163::breaking::max_concurrency"
+since = "0.163"
+outcome = "rule"
+rules = ["max-concurrency"]
+reason = "covered by rule(s) max-concurrency"
+checked-sources = ["catalog/inventory/0.163.toml"]
+
+[[entry]]
+key = "0.164::breaking::max_body_size"
+since = "0.164"
+outcome = "rule"
+rules = ["request-limits"]
+reason = "covered by rule(s) request-limits"
+checked-sources = ["catalog/inventory/0.164.toml"]
+
+[[entry]]
+key = "0.165::breaking::form_limits"
+since = "0.165"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/0.165.toml"]

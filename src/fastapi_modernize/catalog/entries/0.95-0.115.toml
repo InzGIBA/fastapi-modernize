@@ -1,0 +1,597 @@
+# Open Knowledge Catalog: FastAPI 0.95..=0.115
+# Executable C1/C3 rule passports (bound 1-to-1 to `src/fastapi_modernize/rules/`) and C4 (type-wall)
+# guideline passports for `guidelines list`, `explain`, and `xtask export-ruff-candidates`.
+# `since` is the minimum FastAPI release a project must declare for the rule to apply; it equals
+# the maximum `since` of the passport's FastAPI-axis `requires` keys (floor rules may omit `requires`).
+
+# ============================================================================
+# Executable rules unlocked by FastAPI 0.95 (catalog floor)
+# ============================================================================
+
+[[entry]]
+id = "annotated-params"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "0.95"
+summary = 'Use `Annotated`: `q: Annotated[str, Query()] = "x"` instead of `q: str = Query("x")`; `dep: Annotated[User, Depends(get_user)]` instead of `dep: User = Depends(get_user)`'
+message = "move the FastAPI marker into `Annotated[...]` and keep the default after `=` (FastAPI 0.95, PEP 593)"
+requires = ["0.95::feature::annotated_params"]
+py-since = "3.9"
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the moved default (`Query(\"x\")` -> `= \"x\"`) keeps the same required/optional semantics and that multiple `Body` params stay embedded as before"
+verified-by = "build"
+behavior = "none"
+semver = "none"
+keep-when = "the project supports FastAPI < 0.95, or the default is built dynamically (`*args` / `**kwargs`)"
+before-example = """
+from fastapi import Depends, Query
+
+@app.get("/items")
+def list_items(q: str = Query("x"), limit: int = Query(default=10), user: User = Depends(get_user)): ...
+"""
+after-example = """
+from typing import Annotated
+from fastapi import Depends, Query
+
+@app.get("/items")
+def list_items(
+    q: Annotated[str, Query()] = "x",
+    limit: Annotated[int, Query()] = 10,
+    user: Annotated[User, Depends(get_user)],
+): ...
+"""
+
+# ============================================================================
+# Executable rules unlocked by FastAPI 0.99 – 0.100
+# ============================================================================
+
+[[entry]]
+id = "example-to-examples"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "0.99"
+summary = "Use `examples=[...]` instead of the deprecated `example=` on `Body` / `Query` / `Header` / ... (OpenAPI 3.1)"
+message = "`example=` is deprecated since FastAPI 0.99 (OpenAPI 3.1.0): pass `examples=[...]` (a list) or `Body(openapi_examples={...})`"
+requires = ["0.99::deprecated::example_deprecated"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the example must stay in the OpenAPI operation instead of the JSON Schema (use `openapi_examples=`)"
+before-example = """
+@app.get("/items")
+def list_items(q: str = Query("x", example="needle")): ...
+"""
+after-example = """
+@app.get("/items")
+def list_items(q: str = Query("x", examples=["needle"])): ...
+"""
+
+[[entry]]
+id = "regex-to-pattern"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "0.100"
+summary = "Use `pattern=` instead of the deprecated `regex=` on FastAPI parameters and Pydantic `Field()`"
+message = "`regex=` is deprecated since FastAPI 0.100 / Pydantic v2: use `pattern=` (Pydantic v2 uses the Rust `regex` crate: no lookarounds or backreferences)"
+requires = ["0.100::deprecated::regex_deprecated"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the pattern uses lookarounds or backreferences (unsupported by the Rust regex engine) — rewrite the pattern first"
+ruff-lint = { name = "B034", relation = "risk" }
+before-example = """
+q: str = Query("x", regex=r"^[a-z]+$")
+name: str = Field(regex=r"^[A-Z]")
+"""
+after-example = """
+q: str = Query("x", pattern=r"^[a-z]+$")
+name: str = Field(pattern=r"^[A-Z]")
+"""
+
+[[entry]]
+id = "pydantic-v1-config"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "0.100"
+summary = "Replace `class Config:` with `model_config = ConfigDict(...)`: `orm_mode` -> `from_attributes`, `allow_population_by_field_name` -> `populate_by_name`, `schema_extra` -> `json_schema_extra`, ..."
+message = "Pydantic v2 (required by FastAPI 0.100+, mandatory since 0.126) replaces `class Config` with `model_config = ConfigDict(...)` and renames every option"
+requires = ["0.100::breaking::pydantic_v2"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports FastAPI < 0.100 with Pydantic v1, or the `Config` body needs a manual port (unknown keys, non-literal values)"
+ruff-lint = { name = "PYI051", relation = "risk" }
+before-example = """
+from pydantic import BaseModel
+
+class User(BaseModel):
+    id: int
+    class Config:
+        orm_mode = True
+        allow_population_by_field_name = True
+"""
+after-example = """
+from pydantic import BaseModel, ConfigDict
+
+class User(BaseModel):
+    id: int
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+"""
+
+[[entry]]
+id = "pydantic-v1-validators"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "0.100"
+summary = "Use `@field_validator` / `@model_validator` instead of the removed `@validator` / `@root_validator` (`pre=True` -> `mode=\"before\"`)"
+message = "`pydantic.validator` / `root_validator` were removed in Pydantic v2: use `@field_validator(\"field\")` / `@model_validator` (`pre=True` -> `mode=\"before\"`, `each_item=True` -> annotate the element type)"
+requires = ["0.100::breaking::pydantic_v2"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the validator uses `each_item=True` (annotate the container element instead) or relies on v1's `TypeError` -> `ValidationError` conversion"
+before-example = """
+from pydantic import BaseModel, validator
+
+class User(BaseModel):
+    name: str
+
+    @validator("name", pre=True)
+    def strip_name(cls, v):
+        return v.strip()
+"""
+after-example = """
+from pydantic import BaseModel, field_validator
+
+class User(BaseModel):
+    name: str
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def strip_name(cls, v):
+        return v.strip()
+"""
+
+[[entry]]
+id = "pydantic-v1-methods"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "0.100"
+summary = "Use Pydantic v2 model methods: `.model_dump()` / `.model_dump_json()` / `.model_validate()` / `.model_validate_json()` / `.model_json_schema()` / `.model_copy()` / `.model_construct()` / `.model_rebuild()`"
+message = "Pydantic v1 model methods (`dict`, `json`, `parse_obj`, `parse_raw`, `schema`, `copy`, `construct`, `update_forward_refs`) are gone in v2 — use the `model_*` equivalents"
+requires = ["0.100::breaking::pydantic_v2"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the receiver is a Pydantic v1 `BaseModel` subclass; `copy()` was deep by default while `model_copy()` is shallow; `exclude_defaults` / `exclude_unset` semantics changed"
+verified-by = "build"
+semver = "none"
+keep-when = "the receiver is not a Pydantic model (plain dicts use `.copy()` / `.keys()`), or the project still supports Pydantic v1"
+before-example = """
+user = User.parse_obj(payload)
+data = user.dict(exclude_none=True)
+raw = user.json()
+schema = User.schema()
+"""
+after-example = """
+user = User.model_validate(payload)
+data = user.model_dump(exclude_none=True)
+raw = user.model_dump_json()
+schema = User.model_json_schema()
+"""
+
+[[entry]]
+id = "pydantic-v1-imports"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "0.100"
+summary = "Do not import names removed from `pydantic` in v2: `BaseSettings` (-> `pydantic_settings`), `Extra`, `ModelField`, `Undefined`, ..."
+message = "the name was removed from the `pydantic` namespace in v2; FastAPI >= 0.126 requires Pydantic v2"
+requires = ["0.100::breaking::pydantic_v2"]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "never under FastAPI >= 0.126 (`PydanticImportError` at import time)"
+before-example = """
+from pydantic import BaseSettings
+"""
+after-example = """
+from pydantic_settings import BaseSettings
+"""
+
+[[entry]]
+id = "pydantic-v1-field-args"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "0.100"
+summary = "Rename Pydantic v1 `Field()` arguments: `min_items` -> `min_length`, `max_items` -> `max_length`, `regex` -> `pattern`; `const=True` -> `Literal[...]`"
+message = "Pydantic v2 renamed `Field(min_items=...)` / `max_items` / `regex` and removed `const` (type the field as `Literal[value]`)"
+requires = ["0.100::breaking::pydantic_v2"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting FastAPI < 0.100 with Pydantic v1, or `Field(const=True)` (needs `Literal`)"
+before-example = """
+tags: list[str] = Field(default_factory=list, min_items=1, max_items=5)
+"""
+after-example = """
+tags: list[str] = Field(default_factory=list, min_length=1, max_length=5)
+"""
+
+# ============================================================================
+# Executable rules unlocked by FastAPI 0.104 / 0.110
+# ============================================================================
+
+[[entry]]
+id = "on-event-lifespan"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "0.104"
+summary = "Replace `@app.on_event(\"startup\" / \"shutdown\")` with a `lifespan` async context manager passed as `FastAPI(lifespan=...)`"
+message = "`on_event` is deprecated since FastAPI 0.104 (`DeprecationWarning`): define `@asynccontextmanager async def lifespan(app): ... yield ...` and pass `lifespan=` (lifespan and events are mutually exclusive)"
+requires = ["0.104::deprecated::on_event_deprecated"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "lifespan and `on_event` are mutually exclusive (all lifespan or all events); `TestClient` runs lifespan only as a context manager (`with TestClient(app) as client:`)"
+verified-by = "reading"
+semver = "none"
+keep-when = "the application mixes several routers that still register `on_event` handlers and cannot be migrated in one step"
+before-example = """
+app = FastAPI()
+
+@app.on_event("startup")
+def startup(): ...
+@app.on_event("shutdown")
+def shutdown(): ...
+"""
+after-example = """
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    startup()
+    yield
+    shutdown()
+
+app = FastAPI(lifespan=lifespan)
+"""
+
+[[entry]]
+id = "yield-dep-rethrow"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "0.110"
+summary = "Re-raise exceptions caught around `yield` in dependencies (`except X: ... raise`), otherwise FastAPI leaks memory"
+message = "since FastAPI 0.110 an `except` in a `yield` dependency must re-raise: swallowing the exception leaves the dependency stack inconsistent"
+requires = ["0.110::breaking::yield_rethrow"]
+see-also = ["0.106::breaking::yield_dependencies"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "either let the exception propagate or re-raise it after logging; the exit code after `yield` runs after the response is sent"
+verified-by = "reading"
+semver = "none"
+keep-when = "never under FastAPI >= 0.110"
+before-example = """
+async def get_session():
+    session = SessionLocal()
+    try:
+        yield session
+    except Exception:
+        log.exception("request failed")
+"""
+after-example = """
+async def get_session():
+    session = SessionLocal()
+    try:
+        yield session
+    except Exception:
+        log.exception("request failed")
+        raise
+    finally:
+        session.close()
+"""
+
+# ============================================================================
+# C4 Guideline-Only Passports for FastAPI 0.95..=0.115 (type-wall)
+# ============================================================================
+
+[[entry]]
+id = "annotated-dependencies"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.95"
+summary = "Share dependency annotations: `CurrentUser = Annotated[User, Depends(get_current_user)]` instead of repeating `= Depends(get_current_user)`"
+message = "an `Annotated` alias documents the dependency once, is composable (`Annotated[CurrentUser, Security(scopes=[\"admin\"]])`), and cannot be forgotten on a new parameter"
+requires = ["0.95::feature::annotated_dependencies"]
+py-since = "3.9"
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`Annotated` aliases need Python 3.9+ or `typing_extensions.Annotated`; keep the alias at module level so FastAPI can cache it"
+verified-by = "reading"
+semver = "none"
+keep-when = "the dependency is used in exactly one place"
+before-example = """
+def me(user: User = Depends(get_current_user)): ...
+def admin(user: User = Depends(get_current_user), _: None = Depends(require_admin)): ...
+"""
+after-example = """
+from typing import Annotated
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+def me(user: CurrentUser): ...
+def admin(user: CurrentUser, _: None = Depends(require_admin)): ...
+"""
+
+[[entry]]
+id = "openapi-31"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.99"
+summary = "FastAPI emits OpenAPI 3.1.0: optional fields are `anyOf: [{type}, {type: null}]` (no `nullable`), examples live in the JSON Schema, `license_info.identifier` is supported"
+message = "generated clients and docs tooling must understand JSON Schema 2020-12; `nullable: true` no longer appears"
+requires = ["0.99::breaking::openapi_31"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify generated clients (openapi-generator, typed-openapi) handle 3.1.0; downgrade is not possible"
+verified-by = "build"
+semver = "none"
+keep-when = "a consumer requires OpenAPI 3.0.x"
+before-example = """
+# client code expecting `nullable: true`
+assert schema["properties"]["x"].get("nullable") is True
+"""
+after-example = """
+assert {"type": "null"} in schema["properties"]["x"]["anyOf"]
+"""
+
+[[entry]]
+id = "separate-input-output-schemas"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.102"
+summary = "Models used as both input and output produce `Item-Input` / `Item-Output` schemas by default; set `FastAPI(separate_input_output_schemas=False)` only to keep generated clients stable"
+message = "output schemas mark defaulted fields as required because responses always contain them; this is a documentation change, not a behaviour change"
+requires = ["0.102::feature::separate_input_output_schemas"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "generated clients depend on a single `Item` schema"
+before-example = """
+app = FastAPI(separate_input_output_schemas=False)
+"""
+after-example = """
+app = FastAPI()  # Item-Input / Item-Output
+"""
+
+[[entry]]
+id = "openapi-examples"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "0.103"
+summary = "Use `Body(openapi_examples={...})` for request-body examples and `examples=[...]` (JSON Schema) for parameters"
+message = "`openapi_examples` is a dict of named examples rendered by Swagger UI / ReDoc in the operation; `examples` is a plain list inside the JSON Schema"
+requires = ["0.103::feature::openapi_examples"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "examples must live inside the JSON Schema (e.g. for schema reuse)"
+before-example = """
+@app.post("/items")
+def create(item: Item = Body(example={"name": "Foo"})): ...
+"""
+after-example = """
+@app.post("/items")
+def create(item: Annotated[Item, Body(openapi_examples={"normal": {"summary": "Normal", "value": {"name": "Foo"}}})]): ...
+"""
+
+[[entry]]
+id = "annotated-multiple"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "0.105"
+summary = "Combine several constraints in one annotation: `Annotated[str, Field(min_length=3), Query(max_length=50)]`"
+message = "FastAPI 0.105 applies every `Annotated` metadata, so Pydantic constraints and FastAPI parameter metadata compose in one place"
+requires = ["0.105::feature::annotated_multiple"]
+py-since = "3.9"
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting FastAPI < 0.105"
+before-example = """
+q: str = Query("x", min_length=3, max_length=50)
+"""
+after-example = """
+q: Annotated[str, Field(min_length=3), Query(max_length=50)] = "x"
+"""
+
+[[entry]]
+id = "yield-dependencies"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.106"
+summary = "Dependencies with `yield` run their exit code after the response is sent; raising `HTTPException` after `yield` can still change the response (0.106)"
+message = "the exit code of a `yield` dependency no longer runs before the response: setup before `yield`, teardown after; exceptions after `yield` propagate (0.106) and must be re-raised (0.110)"
+requires = ["0.106::breaking::yield_dependencies"]
+see-also = ["0.110::breaking::yield_rethrow", "0.118::breaking::streaming_closes_deps"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "use `scope=\"function\"` (0.121) when the teardown must finish before the response is sent; `TestClient` / `StreamingResponse` close dependencies after the response (0.118)"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting FastAPI < 0.106"
+before-example = """
+async def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+"""
+after-example = """
+async def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        raise
+    finally:
+        db.close()
+"""
+
+[[entry]]
+id = "fastapi-cli"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.111"
+summary = "Use `fastapi dev` / `fastapi run` (FastAPI CLI) instead of `uvicorn main:app --reload`; configure the entrypoint with `[tool.fastapi] entrypoint = \"app.main:app\"`"
+message = "`fastapi dev` enables reload, binds 127.0.0.1 and sets `FASTAPI_ENV=development`; `fastapi run` is production mode; `python -m fastapi` works since 0.112"
+requires = ["0.111::feature::fastapi_cli"]
+see-also = ["0.112::feature::standard_extra"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`fastapi run --root-path /api/v1` is the supported way to set a proxy prefix (`FastAPI(root_path=)` is deprecated since 0.146)"
+verified-by = "build"
+semver = "none"
+keep-when = "uvicorn-specific options (workers, lifespan off, custom loop) are required"
+before-example = """
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+"""
+after-example = """
+fastapi dev app/main.py
+"""
+
+[[entry]]
+id = "form-models"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.113"
+summary = "Group form fields into a Pydantic model: `data: Annotated[FormData, Form()]`; forbid extra fields with `model_config = {\"extra\": \"forbid\"}` (0.114)"
+message = "form models replace a long parameter list, reuse validation, and compose (`Annotated[Profile | None, Form()] = None`, 0.158.2)"
+requires = ["0.113::breaking::form_models"]
+see-also = ["0.114::feature::form_models_forbid"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`UploadFile` parameters stay separate; `Form()` media types and combined models follow the 0.157 – 0.161 changes"
+verified-by = "build"
+semver = "none"
+keep-when = "the form has a single field or must accept arbitrary keys"
+before-example = """
+@app.post("/profile")
+def profile(name: Annotated[str, Form()], avatar: Annotated[UploadFile, File()]): ...
+"""
+after-example = """
+class Profile(BaseModel):
+    model_config = {"extra": "forbid"}
+    name: str
+
+@app.post("/profile")
+def profile(data: Annotated[Profile, Form()], avatar: Annotated[UploadFile, File()]): ...
+"""
+
+[[entry]]
+id = "query-param-models"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.115"
+summary = "Group query / header / cookie parameters into Pydantic models: `filters: Annotated[FilterParams, Query()]`"
+message = "parameter models replace many `Query()` parameters with one reusable model; extra keys can be forbidden with `model_config = {\"extra\": \"forbid\"}`"
+requires = ["0.115::breaking::param_models"]
+see-also = ["0.157::feature::combine_param_models"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "optional groups use `Annotated[Model | None, Query()] = None` (0.159); several models can be combined (0.157); `Field()` attributes and `AliasChoices` are respected since 0.154 / 0.156"
+verified-by = "build"
+semver = "none"
+keep-when = "the endpoint has a single query parameter"
+before-example = """
+@app.get("/items")
+def list_items(q: str | None = None, limit: int = Query(10, le=100), sort: str = Query("name")): ...
+"""
+after-example = """
+class FilterParams(BaseModel):
+    model_config = {"extra": "forbid"}
+    q: str | None = None
+    limit: int = Field(10, le=100)
+    sort: str = "name"
+
+@app.get("/items")
+def list_items(filters: Annotated[FilterParams, Query()]): ...
+"""
+
+[[entry]]
+id = "pydantic-v2-optional"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.100"
+summary = "Pydantic v2: `x: Optional[str]` without a default is *required*; `smart` union mode keeps the input type; regex uses the Rust engine"
+message = "add `= None` for optional fields; `Union[int, str]` no longer coerces `'1'` to `1`; lookarounds / backreferences are rejected"
+requires = ["0.100::breaking::pydantic_v2"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "audit every `Optional[...]` field without a default (now required) and every union type; `Field(union_mode=\"left_to_right\")` restores v1 behaviour"
+verified-by = "build"
+semver = "breaking"
+keep-when = "supporting Pydantic v1"
+before-example = """
+class Item(BaseModel):
+    tags: Optional[list[str]]
+    value: Union[int, str]
+"""
+after-example = """
+class Item(BaseModel):
+    tags: list[str] | None = None
+    value: int | str  # smart union: stays a `str` when given "1"
+"""

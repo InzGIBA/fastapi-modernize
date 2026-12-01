@@ -1,0 +1,597 @@
+# Open Knowledge Catalog: FastAPI 0.116..=0.165
+# Executable C1/C3 rule passports (bound 1-to-1 to `src/fastapi_modernize/rules/`) and C4 (type-wall)
+# guideline passports for `guidelines list`, `explain`, and `xtask export-ruff-candidates`.
+
+# ============================================================================
+# Executable rules unlocked by FastAPI 0.128 – 0.155
+# ============================================================================
+
+[[entry]]
+id = "pydantic-v1-namespace"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "0.128"
+summary = "Do not import `pydantic.v1`: FastAPI 0.128 removed Pydantic v1 support (`PydanticV1NotSupportedError`)"
+message = "`pydantic.v1` is unsupported by FastAPI >= 0.128 (Pydantic v1 was dropped in 0.126, deprecated in 0.127): migrate the model to Pydantic v2"
+requires = ["0.128::removed::pydantic_v1_removed"]
+see-also = ["0.126::breaking::pydantic_v2_only"]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "never under FastAPI >= 0.128"
+before-example = """
+from pydantic.v1 import BaseModel
+
+class Legacy(BaseModel): ...
+"""
+after-example = """
+from pydantic import BaseModel
+
+class Legacy(BaseModel): ...
+"""
+
+[[entry]]
+id = "orjson-response-deprecated"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "0.131"
+summary = "Drop `ORJSONResponse` / `UJSONResponse` from `fastapi.responses` — deprecated because FastAPI 0.130 serialises JSON with Pydantic (Rust)"
+message = "`ORJSONResponse` / `UJSONResponse` emit `FastAPIDeprecationWarning` since FastAPI 0.131: remove the custom `response_class`, Pydantic serialisation is faster and keeps the return type"
+requires = ["0.131::deprecated::orjson_ujson_deprecated"]
+see-also = ["0.130::breaking::pydantic_json_serialisation"]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the endpoint returns a bare dict / list without a return type and measured latencies justify a custom class"
+before-example = """
+from fastapi.responses import ORJSONResponse
+
+@app.get("/items", response_class=ORJSONResponse)
+def list_items() -> list[Item]: ...
+"""
+after-example = """
+@app.get("/items")
+def list_items() -> list[Item]: ...
+"""
+
+[[entry]]
+id = "fastapi-constructor-kwargs"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "0.145"
+summary = "Drop `FastAPI(openapi_prefix=...)` and `FastAPI(**extra)` (removed 0.145); `FastAPI(root_path=...)` is deprecated (0.146) in favour of `fastapi run --root-path`"
+message = "`FastAPI(openapi_prefix=...)` / `**extra` raise `TypeError` since FastAPI 0.145; `root_path=` emits `FastAPIDeprecationWarning` since 0.146"
+requires = ["0.145::removed::openapi_prefix_removed"]
+see-also = ["0.146::deprecated::root_path_deprecated"]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project supports FastAPI < 0.145"
+before-example = """
+app = FastAPI(openapi_prefix="/api/v1", root_path="/api/v1")
+"""
+after-example = """
+app = FastAPI()  # run with: fastapi run --root-path /api/v1
+"""
+
+[[entry]]
+id = "param-extra-kwargs"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "0.155"
+summary = "Do not pass `**kwargs` to `Query` / `Body` / `Form` / `File` / `Header` / `Cookie` / `Path` — `**extra` was removed in FastAPI 0.155"
+message = "`Query(default, **options)` raises `TypeError` since FastAPI 0.155: pass supported keyword arguments explicitly"
+requires = ["0.155::removed::param_extra_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "never under FastAPI >= 0.155"
+before-example = """
+opts = {"max_length": 50}
+q: str = Query("x", **opts)
+"""
+after-example = """
+q: str = Query("x", max_length=50)
+"""
+
+# ============================================================================
+# C4 Guideline-Only Passports for FastAPI 0.116..=0.165 (type-wall)
+# ============================================================================
+
+[[entry]]
+id = "return-none"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.117"
+summary = "Annotate bodiless responses with `-> None` so FastAPI documents `204 No Content` instead of a `null` body"
+message = "`async def h() -> None` (0.117) produces a correct OpenAPI response; `FastAPI(openapi_external_docs=...)` documents external docs"
+requires = ["0.117::feature::return_none"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the handler returns a `Response` directly"
+before-example = """
+@app.delete("/items/{id}")
+def delete_item(id: int) -> dict: ...
+"""
+after-example = """
+@app.delete("/items/{id}")
+def delete_item(id: int) -> None: ...
+"""
+
+[[entry]]
+id = "annotated-doc"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "0.120"
+summary = "Document parameters with `annotated_doc.Doc` instead of `typing_extensions.Doc` (new `annotated-doc` dependency)"
+message = "FastAPI 0.120 depends on `annotated-doc`; `Annotated[str, Query(), Doc(\"Free text\")]` renders the description in the OpenAPI docs"
+requires = ["0.120::breaking::annotated_doc"]
+py-since = "3.9"
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting FastAPI < 0.120"
+before-example = """
+from typing_extensions import Annotated, Doc
+q: Annotated[str, Query(), Doc("Free text")]
+"""
+after-example = """
+from annotated_doc import Doc
+from typing import Annotated
+q: Annotated[str, Query(), Doc("Free text")]
+"""
+
+[[entry]]
+id = "dependency-scope"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.121"
+summary = "Use `Depends(dep, scope=\"function\")` when a `yield` dependency must finish before the response is sent (default `scope=\"request\")`"
+message = "`scope=\"function\"` restores pre-0.106 teardown timing for that dependency; a `request`-scoped dependency cannot depend on a `function`-scoped one"
+requires = ["0.121::breaking::dependency_scope"]
+see-also = ["0.106::breaking::yield_dependencies"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`Depends()` / `Security()` are hashable since 0.121.1 so they can be cached in sets / dicts"
+verified-by = "reading"
+semver = "none"
+keep-when = "teardown after the response is acceptable (the default since 0.106)"
+before-example = """
+async def get_tx():
+    async with engine.begin() as tx:
+        yield tx  # commits after the response is sent
+"""
+after-example = """
+async def get_tx():
+    async with engine.begin() as tx:
+        yield tx  # commits before the response
+
+@app.post("/pay")
+def pay(tx: Annotated[AsyncTransaction, Depends(get_tx, scope="function")]): ...
+"""
+
+[[entry]]
+id = "security-401"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.122"
+summary = "Integrated security utilities return `401 Unauthorized` + `WWW-Authenticate` (was `403`); override `make_not_authenticated_error()` to restore the old behaviour"
+message = "`OAuth2PasswordBearer` / `HTTPBearer` / API key helpers now answer missing credentials with 401; clients relying on 403 must be updated"
+requires = ["0.122::breaking::security_401"]
+see-also = ["0.122::feature::scope_propagation"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "security scopes propagate hierarchically since 0.122.1 and are de-duplicated (0.123)"
+verified-by = "build"
+semver = "breaking"
+keep-when = "clients cannot be updated: subclass the security class and override `make_not_authenticated_error()`"
+before-example = """
+# integration test asserting the pre-0.122 behaviour
+assert response.status_code == 403
+"""
+after-example = """
+assert response.status_code == 401
+assert response.headers["www-authenticate"] == "Bearer"
+"""
+
+[[entry]]
+id = "pydantic-json-serialisation"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.130"
+summary = "Declare a return type (or `response_model`) and drop `response_class`: FastAPI 0.130 serialises JSON with Pydantic in Rust"
+message = "with a return type present, the response body bypasses `JSONResponse` and is produced by Pydantic; `ORJSONResponse` / `UJSONResponse` are deprecated (0.131)"
+requires = ["0.130::breaking::pydantic_json_serialisation"]
+see-also = ["0.131::deprecated::orjson_ujson_deprecated"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "serialisation follows the model's `model_config` (`response_model_exclude_none` etc. still apply); custom `JSONResponse` subclasses are ignored for typed responses"
+verified-by = "build"
+semver = "none"
+keep-when = "the handler returns `Response` objects or untyped dicts"
+before-example = """
+@app.get("/items", response_class=ORJSONResponse)
+def list_items() -> list[Item]: ...
+"""
+after-example = """
+@app.get("/items")
+def list_items() -> list[Item]: ...
+"""
+
+[[entry]]
+id = "strict-content-type"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.132"
+summary = "`strict_content_type=True` (default since 0.132): JSON bodies require a JSON `Content-Type`; set `FastAPI(strict_content_type=False)` only for legacy clients"
+message = "requests with `text/plain` or a missing `Content-Type` are no longer parsed as JSON (they fall through to the body parser as bytes)"
+requires = ["0.132::breaking::strict_content_type"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "breaking"
+keep-when = "legacy clients send JSON without a `Content-Type` and cannot be fixed"
+before-example = """
+app = FastAPI(strict_content_type=False)
+"""
+after-example = """
+app = FastAPI()  # strict_content_type=True
+"""
+
+[[entry]]
+id = "json-lines-streaming"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.134"
+summary = "Stream JSON Lines / binary chunks with `yield`: `async def f() -> AsyncIterable[Item]` (content type `application/jsonl`)"
+message = "FastAPI 0.134 documents streaming responses from async generators; `response_class=StreamingResponse` with `-> AsyncIterable[bytes]` streams binary"
+requires = ["0.134::breaking::json_lines_streaming"]
+see-also = ["0.118::breaking::streaming_closes_deps"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`yield` dependencies are closed after the stream finishes (0.118, dependency cleanup on cancellation 0.162.5 / 0.162.7)"
+verified-by = "reading"
+semver = "none"
+keep-when = "the full response fits in memory (return the list directly)"
+before-example = """
+@app.get("/events")
+async def events() -> StreamingResponse:
+    return StreamingResponse(encode_ndjson(generate()), media_type="application/x-ndjson")
+"""
+after-example = """
+@app.get("/events")
+async def events() -> AsyncIterable[Event]:
+    async for event in generate():
+        yield event
+"""
+
+[[entry]]
+id = "sse"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.135"
+summary = "Server-Sent Events with `from fastapi.sse import EventSourceResponse, ServerSentEvent`"
+message = "`@app.get(..., response_class=EventSourceResponse)` plus `yield ServerSentEvent(data=item, event=\"tick\", id=\"1\", retry=1000)`; `data` and `raw_data` are mutually exclusive; a keep-alive comment is sent every 15 s"
+requires = ["0.135::breaking::sse"]
+see-also = ["0.140::feature::streaming_fixes"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "needing WebSockets bidirectionality"
+before-example = """
+from sse_starlette.sse import EventSourceResponse
+"""
+after-example = """
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+
+@app.get("/ticks", response_class=EventSourceResponse)
+async def ticks() -> AsyncIterable[ServerSentEvent]:
+    yield ServerSentEvent(data=TICK, event="tick", id="1")
+"""
+
+[[entry]]
+id = "routers-included-live"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.137"
+summary = "Routers are included live since 0.137: path operations added after `include_router` show up; `app.routes` contains `_IncludedRouter` wrappers — use `fastapi.routing.iter_route_contexts(app.routes)`"
+message = "`APIRouter` / `APIRoute` instances are preserved instead of copied; avoid mutating `router.routes` after inclusion; an empty path is allowed in a prefix-less router (0.137.1)"
+requires = ["0.137::breaking::routers_live"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "tools that walk `app.routes` expecting flat `APIRoute` objects must switch to `iter_route_contexts()` (0.137.2); routers build thread-safely since 0.139.2"
+verified-by = "build"
+semver = "breaking"
+keep-when = "no code introspects `app.routes` after inclusion"
+before-example = """
+for route in app.routes:
+    if isinstance(route, APIRoute): ...
+"""
+after-example = """
+from fastapi.routing import iter_route_contexts
+
+for ctx in iter_route_contexts(app.routes):
+    route = ctx.route
+"""
+
+[[entry]]
+id = "frontend"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.138"
+summary = "Serve a frontend build with `app.frontend(\"/\", directory=\"dist\", fallback=\"auto\")` (SPA fallback for GET/HEAD accepting HTML); `router.frontend(...)` also exists"
+message = "`check_dir=\"auto\"` (0.141) skips the directory check when it is created later; router and app dependencies apply to frontend responses (0.139)"
+requires = ["0.138::breaking::frontend"]
+see-also = ["0.141::feature::frontend_check_dir"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the frontend is served by a CDN / nginx"
+before-example = """
+app.mount("/", StaticFiles(directory="dist", html=True), name="spa")
+"""
+after-example = """
+app.frontend("/", directory="dist", fallback="auto", check_dir="auto")
+"""
+
+[[entry]]
+id = "opentelemetry"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.142"
+summary = "Native OpenTelemetry: `FastAPI(telemetry={\"tracing\": ..., \"metrics\": ..., \"auto_configure\": True})`; `opentelemetry-api` is a required dependency"
+message = "automatic exporter setup is opt-in since 0.143 (`FASTAPI_OTEL_AUTO_CONFIGURE=true`); exporter packages live in `[standard]` / `[opentelemetry]`; `httpx2` is shipped for Starlette 1.x test clients"
+requires = ["0.142::breaking::opentelemetry"]
+see-also = ["0.143::breaking::otel_opt_in"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`TestClient` needs `httpx2` with Starlette 1.x (`RuntimeError: requires the httpx2 package`); `[standard]` includes both `httpx` and `httpx2` since 0.143.4"
+verified-by = "build"
+semver = "none"
+keep-when = "another tracing integration (OpenTelemetry instrumentation packages) is already wired"
+before-example = """
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+FastAPIInstrumentor.instrument_app(app)
+"""
+after-example = """
+app = FastAPI(telemetry={"tracing": True, "auto_configure": True})
+"""
+
+[[entry]]
+id = "websocket-security"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "0.144"
+summary = "Security dependencies (`Security(...)`, `HTTPBearer`, scopes) work in WebSocket routes since 0.144"
+message = "WebSocket routes accept the same security dependencies as HTTP routes, closing unauthenticated sockets"
+requires = ["0.144::feature::websocket_security"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting FastAPI < 0.144"
+before-example = """
+@app.websocket("/ws")
+async def ws(socket: WebSocket, token: str = Query()): ...
+"""
+after-example = """
+@app.websocket("/ws")
+async def ws(socket: WebSocket, creds: Annotated[TokenPayload, Security(oauth2_scheme)]): ...
+"""
+
+[[entry]]
+id = "form-default-handling"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.147"
+summary = "Form / body default handling changed between 0.147 and 0.162: empty scalars and unselected files count as missing (0.149 / 0.150), JSON `null` is distinguished from omitted values (0.151), omitted booleans are required again (0.162)"
+message = "audit tests that post partial forms: `flag: Annotated[bool, Form()]` is required when omitted (0.162 restores pre-0.147), empty strings are missing for scalars in form models, `null` in JSON bodies no longer means 'absent'"
+requires = ["0.147::breaking::form_defaults_147"]
+see-also = ["0.149::breaking::form_empty_values", "0.150::breaking::form_file_inputs", "0.151::breaking::json_null_vs_omitted", "0.162::breaking::form_defaults_restored"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = 'declare explicit defaults (`= False`, `= ""`) where omission must be accepted; verify clients rely on `null` vs omission'
+verified-by = "build"
+semver = "breaking"
+keep-when = "no endpoint accepts forms or partial JSON bodies"
+before-example = """
+class SettingsForm(BaseModel):
+    model_config = {"extra": "forbid"}
+    flag: bool
+    note: str
+"""
+after-example = """
+class SettingsForm(BaseModel):
+    model_config = {"extra": "forbid"}
+    flag: bool = False
+    note: str = ""
+"""
+
+[[entry]]
+id = "combine-param-models"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.157"
+summary = "Combine several parameter models in one endpoint (0.157), combine form models (0.158), optional models via `Annotated[Model | None, Query()] = None` (0.159), unions of form models with `Form(discriminator=...)` (0.161)"
+message = "`Annotated[Pagination, Query()]` + `Annotated[Filters, Query()]` coexist; a parameter model's `extra` config also applies to sibling fields (0.160)"
+requires = ["0.157::feature::combine_param_models"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "Pydantic `Field()` attributes and `AliasChoices` are preserved in request params (0.154 / 0.156)"
+verified-by = "build"
+semver = "none"
+keep-when = "supporting FastAPI < 0.157"
+before-example = """
+@app.get("/items")
+def list_items(filters: Annotated[FilterParams, Query()], page: int = Query(1), size: int = Query(50)): ...
+"""
+after-example = """
+@app.get("/items")
+def list_items(filters: Annotated[FilterParams, Query()], pagination: Annotated[Pagination, Query()]): ...
+"""
+
+[[entry]]
+id = "max-concurrency"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.163"
+summary = "Bound concurrent callers of a dependency with `Depends(dep, max_concurrency=N)` (keyword-only)"
+message = "`max_concurrency` caps how many requests run the dependency at once (database connections, worker pools) without a custom semaphore"
+requires = ["0.163::breaking::max_concurrency"]
+py-since = "3.11"
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting FastAPI < 0.163"
+before-example = """
+sem = asyncio.Semaphore(20)
+
+async def get_conn():
+    async with sem:
+        yield await pool.acquire()
+"""
+after-example = """
+async def get_conn():
+    yield await pool.acquire()
+
+def handler(conn: Annotated[Connection, Depends(get_conn, max_concurrency=20)]): ...
+"""
+
+[[entry]]
+id = "request-limits"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.164"
+summary = "Limit request bodies with `max_body_size=<bytes>` (413, 0.164) and multipart forms with `form_limits={\"max_fields\": ..., \"max_files\": ..., \"max_part_size\": ...}` (400, 0.165)"
+message = "both options are accepted on `FastAPI`, `APIRouter`, `include_router()` and the route decorator; defaults are unlimited (body) and the Starlette multipart limits (forms)"
+requires = ["0.164::breaking::max_body_size"]
+see-also = ["0.165::breaking::form_limits"]
+py-since = "3.11"
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "upload endpoints intentionally accept arbitrarily large bodies"
+before-example = """
+app = FastAPI()
+"""
+after-example = """
+app = FastAPI(max_body_size=1_048_576, form_limits={"max_fields": 100, "max_files": 10, "max_part_size": 262_144})
+"""
+
+[[entry]]
+id = "python-floor"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "0.125"
+summary = "FastAPI raises its Python floor over time: 3.8 (0.104), 3.9 (0.125), 3.10 (0.134), 3.11 (0.162.6); FastAPI 0.164 needs Starlette 1.6"
+message = "align `requires-python` with the FastAPI range: a requirement that allows `fastapi 0.162.6+` needs Python 3.11+"
+requires = ["0.125::breaking::python_39"]
+see-also = ["0.129::breaking::python_310", "0.162::breaking::python_311", "0.104::breaking::python_38"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`fastapi[standard]` extras (`fastapi-cli[standard]`, `uvicorn[standard]`, `httpx2`, OTel exporters) pull additional Python floors"
+verified-by = "reading"
+semver = "none"
+keep-when = "the FastAPI range is already below the release that raised the floor"
+before-example = """
+requires-python = ">=3.8"
+dependencies = ["fastapi>=0.134"]
+"""
+after-example = """
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.134"]
+"""
+
+[[entry]]
+id = "testclient-httpx2"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.133"
+summary = "Starlette 1.x (allowed since FastAPI 0.133) needs the `httpx2` package for `TestClient`; `fastapi[standard]` ships both `httpx` and `httpx2` since 0.143.4"
+message = "`TestClient` raises `RuntimeError: requires the httpx2 package` on Starlette 1.10; pin `starlette<1.0` or add `httpx2` to dev dependencies"
+requires = ["0.133::note::starlette_1"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`httpx>=0.23,<1.0` is the declared test dependency of FastAPI 0.117+; `httpx2` is the Starlette 1.x requirement"
+verified-by = "build"
+semver = "none"
+keep-when = "the lockfile resolves Starlette 0.x"
+before-example = """
+[dependency-groups]
+test = ["httpx"]
+"""
+after-example = """
+[dependency-groups]
+test = ["httpx", "httpx2"]
+"""
+
+[[entry]]
+id = "lifespan-testclient"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "0.95"
+summary = "Run lifespans in tests with `with TestClient(app) as client:`; async tests use `httpx.AsyncClient(transport=ASGITransport(app=app))` plus `asgi-lifespan`"
+message = "`TestClient` only triggers `lifespan` as a context manager; `ASGITransport` never does"
+requires = []
+see-also = ["0.104::deprecated::on_event_deprecated"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the app has no lifespan"
+before-example = """
+client = TestClient(app)
+client.get("/items")  # lifespan never runs
+"""
+after-example = """
+with TestClient(app) as client:
+    client.get("/items")
+"""

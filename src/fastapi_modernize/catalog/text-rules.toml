@@ -1,0 +1,35 @@
+# Text modernization rules for FastAPI projects (READMEs, scripts, Dockerfiles, CI, pyproject).
+# Applicability is always capped at `MaybeIncorrect` because a regex cannot understand its context.
+
+[[rule]]
+id = "fastapi-dev-cli"
+requires = ["0.111::feature::fastapi_cli"]
+since = "0.111"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Use `fastapi dev` instead of `uvicorn main:app --reload` in scripts, docs, and Dockerfiles"
+explanation = "FastAPI CLI (0.111) runs the app with reload on 127.0.0.1 and `FASTAPI_ENV=development`; `fastapi run` is production mode and supports `--root-path`. Configure `[tool.fastapi] entrypoint = \"app.main:app\"` so the file argument can be omitted."
+keep-when = "uvicorn-specific options (workers, custom loop factory, `--lifespan off`) are required"
+check-message = "verify the module path is also declared in `[tool.fastapi] entrypoint` or passed as `fastapi dev <file>`"
+verified-by = "reading"
+files = ["*.md", "*.rst", "*.sh", "*.toml", "Dockerfile*", "*/Dockerfile*", "Makefile", "justfile", "Justfile", ".github/workflows/*.yml", ".github/workflows/*.yaml", "*.txt"]
+pattern = "(?<![\\w.-])uvicorn\\s+[\\w.]+:[\\w.]+(?:\\s+--\\w+(?:[=\\s]+\\S+)?)*"
+replacement = "fastapi dev"
+
+[[rule]]
+id = "fastapi-pydantic-v1-pin"
+requires = ["0.126::breaking::pydantic_v2_only"]
+since = "0.126"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Drop `pydantic<2` pins: FastAPI >= 0.126 requires Pydantic 2.7+"
+explanation = "FastAPI 0.126 dropped Pydantic v1 (`pydantic>=2.7.0`); a `pydantic<2` pin in requirements makes the dependency graph unsolvable or forces an old FastAPI."
+keep-when = "the requirement line belongs to a constraints file that still supports FastAPI < 0.126"
+check-message = "verify the Pydantic v1 -> v2 migration (see the `pydantic-v1-*` rules) is complete before relaxing the pin"
+verified-by = "reading"
+files = ["requirements*.txt", "constraints*.txt", "pyproject.toml", "setup.cfg"]
+pattern = "(?i)\\bpydantic\\s*(?:<|==|<=)\\s*(?:1(?:\\.\\d+){0,2}|2)\\b"

@@ -1,0 +1,22 @@
+{
+  "name": "fastapi-modernize",
+  "version": "0.1.0",
+  "description": "Consult the version-accurate FastAPI 0.95–0.165 modernization catalog (43 curated entries: Annotated params, Pydantic v1 -> v2 migration, lifespan, OpenAPI 3.1, plus pyproject.toml and text rules) via progressive disclosure and verify changed lines in milliseconds with fastapi-modernize --diff.",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "inzgiba",
+    "url": "https://github.com/inzgiba"
+  },
+  "homepage": "https://github.com/inzgiba/fastapi-modernize",
+  "repository": "https://github.com/inzgiba/fastapi-modernize",
+  "keywords": [
+    "fastapi",
+    "pydantic",
+    "starlette",
+    "modernize",
+    "linter",
+    "static-analysis",
+    "codemod",
+    "skill"
+  ]
+}

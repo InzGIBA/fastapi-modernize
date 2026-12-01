@@ -1,0 +1,7 @@
+# The catalog, fixtures, and documentation legitimately show the legacy idioms they describe.
+exclude = [
+    "src/fastapi_modernize/catalog/**",
+    "README.md",
+    "CHANGELOG.md",
+    "skills/**",
+]

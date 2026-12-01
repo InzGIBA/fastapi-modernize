@@ -1,0 +1,20 @@
+{
+  "name": "fastapi-modernize",
+  "interface": {
+    "displayName": "fastapi-modernize"
+  },
+  "plugins": [
+    {
+      "name": "fastapi-modernize",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

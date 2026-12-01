@@ -1,0 +1,15 @@
+{
+  "name": "fastapi-modernize",
+  "owner": {
+    "name": "inzgiba",
+    "url": "https://github.com/inzgiba"
+  },
+  "description": "Version-accurate FastAPI 0.95–0.165 (incl. Pydantic v2) modernization guidelines and diff verification skill powered by fastapi-modernize.",
+  "plugins": [
+    {
+      "name": "fastapi-modernize",
+      "source": "./",
+      "description": "Progressive-disclosure FastAPI 0.95–0.165 modernization skill powered by fastapi-modernize (14 rules + 29 C4 guidelines, version-gated by the declared FastAPI range and Python floor)."
+    }
+  ]
+}

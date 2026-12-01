@@ -1,0 +1,76 @@
+[project]
+name = "fastapi-modernize"
+version = "0.1.0"
+description = "Modernize FastAPI projects with version-accurate idioms across FastAPI 0.95–0.165 (incl. Pydantic v2 migration): open knowledge catalog, AI-agent skill, and fast read-only AST scanner with transactional --fix."
+readme = "README.md"
+license = { file = "LICENSE-MIT" }
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "inzgiba" }]
+requires-python = ">=3.11"
+dependencies = ["python-modernize>=0.1.0,<0.2"]
+keywords = ["fastapi", "pydantic", "modernize", "starlette", "linter", "static-analysis", "codemod", "skill", "agent"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Code Generators",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/inzgiba/fastapi-modernize"
+Repository = "https://github.com/inzgiba/fastapi-modernize"
+Issues = "https://github.com/inzgiba/fastapi-modernize/issues"
+Changelog = "https://github.com/inzgiba/fastapi-modernize/blob/main/CHANGELOG.md"
+
+[project.scripts]
+fastapi-modernize = "fastapi_modernize.cli:main"
+
+# The engine lives in `python-modernize` (zero runtime dependencies); this package adds the
+# FastAPI catalog, detectors, skill, and plugin manifests.
+
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fastapi_modernize"]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.9", "xtask"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+# Local development: the sibling checkout provides the engine. Release builds resolve the
+# normal PyPI dependency declared above.
+[tool.uv.sources]
+python-modernize = { path = "../python-modernize", editable = true }
+xtask = { path = "../python-modernize/xtask", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["src/fastapi_modernize/catalog/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["E501", "SIM108"]
+allowed-confusables = ["–", "—"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011", "SIM117"]

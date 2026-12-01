@@ -1,0 +1,33 @@
+# Structural pyproject.toml modernization rules for FastAPI projects, evaluated over lossless key
+# spans (`python_modernize.engine.manifest_rules`).  `since` is the FastAPI floor a package must declare.
+
+[[rule]]
+id = "pyproject-fastapi-python-floor"
+since = "0.104"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+detector = "fastapi_python_floor"
+summary = "Align `requires-python` with the FastAPI range: `fastapi>=0.134` needs Python 3.10+, `fastapi>=0.162.6` needs 3.11+"
+explanation = "FastAPI raised its Python floor in 0.104 (3.8), 0.125 (3.9), 0.134 (3.10) and 0.162.6 (3.11). A `requires-python` below the floor of the allowed FastAPI range lets resolvers pick FastAPI releases that cannot run on the declared interpreters."
+keep-when = "the FastAPI requirement is an upper bound only (`fastapi<0.134`) or the project pins a fork"
+check-message = "verify dropping the older interpreters is acceptable for this project"
+verified-by = "reading"
+requires = ["0.104::breaking::python_38", "0.125::breaking::python_39", "0.129::breaking::python_310", "0.162::breaking::python_311"]
+
+[[rule]]
+id = "pyproject-fastapi-lower-bound"
+since = "0.95"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+detector = "fastapi_lower_bound"
+summary = "Give the `fastapi` requirement a lower bound (`fastapi>=0.118`) so version-accurate tooling and resolvers know the supported floor"
+explanation = "An unbounded `fastapi` dependency resolves to whatever the index offers; modernization rules, lockfiles, and dependents cannot reason about the supported FastAPI range."
+keep-when = "the version is managed by a lockfile only and the project is an application that always deploys the lock"
+verified-by = "reading"
+requires = ["0.95::feature::annotated_params"]

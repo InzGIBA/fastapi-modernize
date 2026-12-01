@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The engine lives in the sibling checkout `../python-modernize` (`[tool.uv.sources]` path
+# source). For private repositories pass a fine-grained PAT that can read the engine repo.
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: inzgiba/python-modernize
+          path: engine
+      - run: mv engine ../python-modernize
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+      - run: uv python install 3.11 3.12 3.13 3.15
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - run: uv run xtask --flavor fastapi check-catalog
+
+  minimum-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: inzgiba/python-modernize
+          path: engine
+      - run: mv engine ../python-modernize
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - run: uv run xtask --flavor fastapi check-catalog --no-compile
+
+  cross-os:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+      fail-fast: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: inzgiba/python-modernize
+          path: engine
+      - shell: bash
+        run: mv engine ../python-modernize
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+      - run: uv sync --locked
+      - run: uv run pytest -q
+
+  dogfood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: inzgiba/python-modernize
+          path: engine
+      - run: mv engine ../python-modernize
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+      - run: uv sync --locked
+      - name: The tool must report nothing on its own sources
+        run: uv run fastapi-modernize --check --format compact
