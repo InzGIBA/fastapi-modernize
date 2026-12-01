@@ -82,7 +82,9 @@ def test_version_gate_follows_fastapi_floor(tmp_path: Path) -> None:
     assert "app/main.py:6:2: on-event-lifespan" in new
     # `root_path` is only deprecated from 0.146 on
     main = project / "app" / "main.py"
-    main.write_text(GATED_MAIN.replace('openapi_prefix="/api"', 'root_path="/api"'))
+    main.write_text(
+        GATED_MAIN.replace('openapi_prefix="/api"', 'root_path="/api"'), encoding="utf-8"
+    )
     assert "fastapi-constructor-kwargs" not in _at(project, "--assume-fastapi-version", "0.145")
     assert "fastapi-constructor-kwargs" in _at(project, "--assume-fastapi-version", "0.146")
 
@@ -117,7 +119,7 @@ def test_directory_path_arguments_are_scan_roots(project: Path) -> None:
     assert _sites(dotted) == whole and dotted.text.count("\n") == len(whole) + 1
     assert _sites(run(["--format", "compact", "app"], cwd=project)[1]) == whole
     (project / "other").mkdir()
-    (project / "other" / "x.py").write_text(GATED_MAIN)
+    (project / "other" / "x.py").write_text(GATED_MAIN, encoding="utf-8")
     other = run(["--format", "compact", "other"], cwd=project)[1]
     assert _sites(other) == [] and "app/main.py" not in other.text
 
@@ -135,7 +137,8 @@ def test_inline_keep_requires_reason(project: Path) -> None:
         "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\n\n"
         "# fastapi-modernize: keep regex-to-pattern — the pattern uses a lookbehind\n"
         '@app.get("/a")\ndef a(q: str = Query(regex="(?<=a)b")):\n    return q\n\n\n'
-        '@app.get("/b")\ndef b(q: str = Query(regex="x")):\n    return q\n'
+        '@app.get("/b")\ndef b(q: str = Query(regex="x")):\n    return q\n',
+        encoding="utf-8",
     )
     _, out = run(["--format", "compact"], cwd=project)
     assert re.search(r"app/main.py:13:\d+: regex-to-pattern", out.text)
@@ -145,11 +148,13 @@ def test_inline_keep_requires_reason(project: Path) -> None:
 
 def test_config_disable_enable_and_unknown_rule_warning(project: Path) -> None:
     (project / ".fastapi-modernize.toml").write_text(
-        'disable = ["regex-to-pattern", "not-a-rule"]\nexclude = ["app/skip.py"]\n'
+        'disable = ["regex-to-pattern", "not-a-rule"]\nexclude = ["app/skip.py"]\n',
+        encoding="utf-8",
     )
     (project / "app" / "skip.py").write_text(
         "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\n\n"
-        '@app.get("/a")\ndef a(q: str = Query(regex="x")):\n    return q\n'
+        '@app.get("/a")\ndef a(q: str = Query(regex="x")):\n    return q\n',
+        encoding="utf-8",
     )
     _, out = run(["--format", "compact"], cwd=project)
     assert "regex-to-pattern" not in out.text and "app/skip.py" not in out.text
@@ -159,7 +164,7 @@ def test_config_disable_enable_and_unknown_rule_warning(project: Path) -> None:
 
 
 def test_required_version_mismatch_is_a_config_error(project: Path) -> None:
-    (project / ".fastapi-modernize.toml").write_text('required-version = "9.9"\n')
+    (project / ".fastapi-modernize.toml").write_text('required-version = "9.9"\n', encoding="utf-8")
     assert run([], cwd=project)[0] == 2
 
 
@@ -167,7 +172,7 @@ def test_write_keep_then_check_is_clean(project: Path) -> None:
     count = len(_sites(run(["--format", "compact"], cwd=project)[1]))
     code, out = run(["--write-keep", "--reason", "initial adoption baseline"], cwd=project)
     assert code == 0 and f"wrote {count} new keep entries" in out.text
-    config = (project / ".fastapi-modernize.toml").read_text()
+    config = (project / ".fastapi-modernize.toml").read_text(encoding="utf-8")
     assert "[[keep-entry]]" in config and 'reason = "initial adoption baseline"' in config
     assert run(["--check"], cwd=project)[0] == 0
 
@@ -179,12 +184,16 @@ def test_diff_working_tree_and_revision(tmp_path: Path) -> None:
     git(project, "add", "-A")
     git(project, "commit", "-qm", "init")
     main = project / "app" / "main.py"
-    main.write_text(main.read_text().replace('regex="^[a-z]+$"', 'pattern="^[a-z]+$"', 1))
+    main.write_text(
+        main.read_text(encoding="utf-8").replace('regex="^[a-z]+$"', 'pattern="^[a-z]+$"', 1),
+        encoding="utf-8",
+    )
     git(project, "add", "-A")
     git(project, "commit", "-qm", "pattern")
     main.write_text(
-        main.read_text()
-        + '\n\n@app.get("/late")\ndef late(q: str = Query(regex="x")):\n    return q\n'
+        main.read_text(encoding="utf-8")
+        + '\n\n@app.get("/late")\ndef late(q: str = Query(regex="x")):\n    return q\n',
+        encoding="utf-8",
     )
     git(project, "add", "-A")
     git(project, "commit", "-qm", "legacy helper")
@@ -208,7 +217,7 @@ def test_fix_requires_clean_git_tree(tmp_path: Path) -> None:
     git(project, "init", "-q")
     git(project, "add", "-A")
     git(project, "commit", "-qm", "init")
-    (project / "app" / "main.py").write_text(LEGACY_MAIN + "\nDIRTY = 1\n")
+    (project / "app" / "main.py").write_text(LEGACY_MAIN + "\nDIRTY = 1\n", encoding="utf-8")
     code, out = run(["--fix"], cwd=project)
     assert code == 2 and "refusing to run `--fix` on a dirty Git working tree" in out.stderr
     assert run(["--fix", "--dry-run"], cwd=project)[0] == 0
@@ -223,7 +232,7 @@ def test_fix_applies_machine_applicable_then_maybe_incorrect(tmp_path: Path) -> 
     code, out = run(["--fix", "--verify"], cwd=project)
     assert code == 0, out.stderr
     assert "verified: syntax check of 1 file(s) passed" in out.text
-    main = (project / "app" / "main.py").read_text()
+    main = (project / "app" / "main.py").read_text(encoding="utf-8")
     assert "Field(min_length=1)" in main and "min_items" not in main
     assert "model_config = ConfigDict(from_attributes=True)" in main
     assert "class Config" not in main
@@ -238,7 +247,7 @@ def test_fix_applies_machine_applicable_then_maybe_incorrect(tmp_path: Path) -> 
     git(project, "commit", "-qm", "machine fixes")
     code, out = run(["--fix", "--verify", "--allow-maybe-incorrect"], cwd=project)
     assert code == 0, out.stderr
-    main = (project / "app" / "main.py").read_text()
+    main = (project / "app" / "main.py").read_text(encoding="utf-8")
     assert "record.model_dump()" in main
     assert "from pydantic_settings import BaseSettings" in main
     assert "from pydantic import BaseModel, Field, field_validator, ConfigDict" in main
@@ -267,7 +276,7 @@ def test_pyproject_rules(tmp_path: Path) -> None:
     assert (
         run(["--fix", "--allow-maybe-incorrect"], cwd=project)[0] == 0
     )  # check rule: needs the flag
-    assert 'requires-python = ">=3.9"' in (project / "pyproject.toml").read_text()
+    assert 'requires-python = ">=3.9"' in (project / "pyproject.toml").read_text(encoding="utf-8")
     # Raising the floor unlocked `annotated-params` (py-since 3.9): it shows up on the next scan.
     remaining = _at(project)
     assert "pyproject-fastapi-python-floor" not in remaining and "annotated-params" in remaining
@@ -281,9 +290,9 @@ def test_text_rules_scan_scripts_and_requirements(tmp_path: Path) -> None:
     project = make_project(tmp_path / "sample")
     (project / "scripts").mkdir()
     (project / "scripts" / "dev.sh").write_text(
-        "#!/bin/sh\nuvicorn app.main:app --reload --port 8000\n"
+        "#!/bin/sh\nuvicorn app.main:app --reload --port 8000\n", encoding="utf-8"
     )
-    (project / "requirements.txt").write_text("fastapi>=0.100\npydantic<2\n")
+    (project / "requirements.txt").write_text("fastapi>=0.100\npydantic<2\n", encoding="utf-8")
     assert "fastapi-dev-cli" not in _at(project)  # FastAPI 0.100 project: the rules are gated
     text = _at(project, "--assume-fastapi-version", "0.165")
     assert "scripts/dev.sh:2:1: fastapi-dev-cli" in text
@@ -343,7 +352,7 @@ def test_pyproject_toml_stays_valid_after_fix(tmp_path: Path) -> None:
     project = make_project(tmp_path / "sample", python=">=3.8", deps=("fastapi>=0.134",))
     assert "pyproject-fastapi-python-floor" in _at(project)
     assert run(["--fix", "--allow-maybe-incorrect"], cwd=project)[0] == 0
-    text = (project / "pyproject.toml").read_text()
+    text = (project / "pyproject.toml").read_text(encoding="utf-8")
     tomllib.loads(text)
     assert 'requires-python = ">=3.10"' in text
     assert "pyproject-fastapi-python-floor" not in _at(project)
