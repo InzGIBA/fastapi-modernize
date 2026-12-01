@@ -4,7 +4,7 @@
 
 `fastapi-modernize` knows — release by release — what changed in FastAPI, Starlette, and the Pydantic major versions FastAPI depends on, and tells you **only** what applies to *your* project: every rule is gated on the `fastapi>=` range you actually declare (and your Python floor), so a project that still supports `fastapi>=0.100` is never told that `on_event` is deprecated, while a project on `fastapi>=0.165` sees everything up to `form_limits`.
 
-It is the FastAPI sibling of [`python-modernize`](https://github.com/inzgiba/python-modernize) (whose engine it reuses) and `django-modernize`, and follows the architecture of [`cargo-modernize`](https://github.com/inzgiba/cargo-modernize): a curated **Open Knowledge Catalog**, a **progressive-disclosure agent skill**, and a **fast, read-only scanner** that never touches your working tree unless you opt into `--fix`.
+It is the FastAPI sibling of [`python-modernize`](https://github.com/inzgiba/python-modernize) (whose engine it reuses) and `django-modernize`, and follows the architecture of [`cargo-modernize`](https://github.com/Dankosik/cargo-modernize): a curated **Open Knowledge Catalog**, a **progressive-disclosure agent skill**, and a **fast, read-only scanner** that never touches your working tree unless you opt into `--fix`.
 
 ```
 format 1
